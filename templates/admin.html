@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.admin-card {
+    background: rgba(0,0,0,0.7);
+    padding: 25px;
+    border-radius: 15px;
+    animation: fadeIn 0.8s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity:0; transform:translateY(10px);}
+    to { opacity:1; transform:translateY(0);}
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.card-row {
+    margin-bottom: 30px;
+}
+
+.risk-high { color:#ff4d4d; }
+
+.action-btn {
+    margin: 2px;
+}
+</style>
+
+<h3 class="mb-4">🛠 Admin Control Panel</h3>
+
+<!-- ================= STATS ================= -->
+<div class="row card-row">
+
+    <div class="col-md-4">
+        <div class="admin-card text-center">
+            <h5>Total Users</h5>
+            <div class="stat-number">{{ total_users }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="admin-card text-center">
+            <h5>Total Scans</h5>
+            <div class="stat-number">{{ total_scans }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="admin-card text-center">
+            <h5>High Risk Scans</h5>
+            <div class="stat-number risk-high">{{ high_risk }}</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= USER TABLE ================= -->
+<div class="admin-card mt-4">
+
+    <h5 class="mb-3 text-center">👥 Registered Users</h5>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover text-center align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user["id"] }}</td>
+                    <td>{{ user["username"] }}</td>
+                    <td>
+                        {% if user["role"] == "admin" %}
+                            <span class="text-warning">ADMIN</span>
+                        {% else %}
+                            USER
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        <!-- Prevent Admin from deleting themselves -->
+                        {% if user["username"] != session.get("user") %}
+
+                            <a href="{{ url_for('admin_action', user_id=user['id'], action='delete') }}"
+                               class="btn btn-danger btn-sm action-btn">
+                                Delete
+                            </a>
+
+                        {% endif %}
+
+                        {% if user["role"] != "admin" %}
+                            <a href="{{ url_for('admin_action', user_id=user['id'], action='promote') }}"
+                               class="btn btn-warning btn-sm action-btn">
+                                Promote
+                            </a>
+                        {% endif %}
+
+                        <a href="{{ url_for('admin_action', user_id=user['id'], action='unlock') }}"
+                           class="btn btn-info btn-sm action-btn">
+                            Unlock
+                        </a>
+
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

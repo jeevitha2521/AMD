@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block body_class %}bg-analysis{% endblock %}
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.section {
+    padding: 80px 40px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    animation: fadeIn 0.8s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity:0; transform:translateY(10px);}
+    to { opacity:1; transform:translateY(0);}
+}
+
+.chart-container {
+    max-width: 320px;
+    margin: auto;
+}
+
+.card-dark {
+    background: rgba(0,0,0,0.65);
+    padding: 25px;
+    border-radius: 15px;
+}
+
+.risk-high { color:#ff4d4d; }
+.risk-medium { color:#ffc107; }
+.risk-low { color:#28a745; }
+
+.permission-box {
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.high-box {
+    background: rgba(255,0,0,0.15);
+    border-left: 4px solid #ff4d4d;
+}
+
+.medium-box {
+    background: rgba(255,193,7,0.15);
+    border-left: 4px solid #ffc107;
+}
+
+.low-box {
+    background: rgba(40,167,69,0.15);
+    border-left: 4px solid #28a745;
+}
+
+.btn-scroll {
+    margin-top: 25px;
+}
+
+ul { padding-left: 20px; }
+
+</style>
+
+<!-- ================= RISK ================= -->
+<div class="section text-center" id="risk">
+
+    <h3>🔥 Risk Assessment</h3>
+
+    <div class="chart-container mt-4">
+        <canvas id="riskChart"></canvas>
+    </div>
+
+    <h4 class="mt-4
+        {% if threat_level=='HIGH' %}risk-high
+        {% elif threat_level=='MEDIUM' %}risk-medium
+        {% else %}risk-low{% endif %}">
+        {{ result }} ({{ threat_level }})
+    </h4>
+
+    <p>Malicious Probability: <strong>{{ risk_score }}%</strong></p>
+
+    <a href="#optimization" class="btn btn-outline-danger btn-scroll">
+        View Optimization ↓
+    </a>
+
+</div>
+
+<!-- ================= OPTIMIZATION ================= -->
+<div class="section text-center" id="optimization">
+
+    <h3>📊 Feature Optimization</h3>
+
+    <div class="chart-container mt-4">
+        <canvas id="optChart"></canvas>
+    </div>
+
+    <p class="mt-4">
+        Before: {{ before_features }} |
+        After: {{ after_features }} |
+        Removed: {{ removed_features }}
+    </p>
+
+    <a href="#permissions" class="btn btn-outline-warning btn-scroll">
+        View Permissions ↓
+    </a>
+
+</div>
+
+<!-- ================= PERMISSIONS ================= -->
+<div class="section" id="permissions">
+
+    <h3 class="text-center">🔐 Permission Risk Analysis</h3>
+
+    <div class="chart-container mt-4 mb-4">
+        <canvas id="permChart"></canvas>
+    </div>
+
+    {% if categorized_permissions.high %}
+    <div class="permission-box high-box">
+        <h5 class="risk-high">🟥 High Risk Permissions</h5>
+        <ul>
+            {% for p in categorized_permissions.high %}
+                <li>{{ p }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if categorized_permissions.medium %}
+    <div class="permission-box medium-box">
+        <h5 class="risk-medium">🟧 Medium Risk Permissions</h5>
+        <ul>
+            {% for p in categorized_permissions.medium %}
+                <li>{{ p }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if categorized_permissions.low %}
+    <div class="permission-box low-box">
+        <h5 class="risk-low">🟩 Low Risk Permissions</h5>
+        <ul>
+            {% for p in categorized_permissions.low %}
+                <li>{{ p }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="text-center">
+        <a href="#final" class="btn btn-outline-info btn-scroll">
+            View Final Verdict ↓
+        </a>
+    </div>
+
+</div>
+
+<!-- ================= FINAL ================= -->
+<div class="section text-center" id="final">
+
+    <h3>🚨 Final Security Verdict</h3>
+
+    <p><strong>Application:</strong> {{ filename }}</p>
+
+    <h4 class="
+        {% if threat_level=='HIGH' %}risk-high
+        {% elif threat_level=='MEDIUM' %}risk-medium
+        {% else %}risk-low{% endif %}">
+        {{ result }} ({{ threat_level }})
+    </h4>
+
+    <p>Malicious Probability: {{ risk_score }}%</p>
+
+    <div class="card-dark mt-4 text-start">
+        <h5>💡 Security Recommendations</h5>
+        <ul>
+            {% for s in suggestion %}
+                <li>{{ s }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- 🧠 THREAT EXPLANATION (NEW) -->
+    {% if threat_reasons and threat_reasons|length > 0 %}
+    <div class="card-dark mt-4 text-start">
+        <h5>🧠 Threat Explanation</h5>
+        <ul>
+            {% for reason in threat_reasons %}
+                <li>{{ reason }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('scan') }}" class="btn btn-danger mt-4">
+        Scan Another Application
+    </a>
+
+</div>
+
+<script>
+
+let riskChartCreated = false;
+let optChartCreated = false;
+let permChartCreated = false;
+
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+
+        if (entry.target.id === "risk" && entry.isIntersecting && !riskChartCreated) {
+            createRiskChart();
+            riskChartCreated = true;
+        }
+
+        if (entry.target.id === "optimization" && entry.isIntersecting && !optChartCreated) {
+            createOptChart();
+            optChartCreated = true;
+        }
+
+        if (entry.target.id === "permissions" && entry.isIntersecting && !permChartCreated) {
+            createPermChart();
+            permChartCreated = true;
+        }
+
+    });
+}, { threshold: 0.5 });
+
+observer.observe(document.getElementById("risk"));
+observer.observe(document.getElementById("optimization"));
+observer.observe(document.getElementById("permissions"));
+
+function createRiskChart() {
+    new Chart(document.getElementById("riskChart"), {
+        type: 'doughnut',
+        data: {
+            labels: ["Risk","Safe"],
+            datasets: [{
+                data: [{{ risk_score }}, 100 - {{ risk_score }}],
+                backgroundColor: ['#ff4d4d','#2e2e2e']
+            }]
+        },
+        options: { cutout: '75%', animation: { duration: 1500 } }
+    });
+}
+
+function createOptChart() {
+    new Chart(document.getElementById("optChart"), {
+        type: 'pie',
+        data: {
+            labels: ["Selected","Removed"],
+            datasets: [{
+                data: [{{ after_features }}, {{ removed_features }}],
+                backgroundColor: ['#17a2b8','#444']
+            }]
+        },
+        options: { animation: { duration: 1500 } }
+    });
+}
+
+function createPermChart() {
+    new Chart(document.getElementById("permChart"), {
+        type: 'doughnut',
+        data: {
+            labels: ["Used","Remaining"],
+            datasets: [{
+                data: [{{ permissions|length }}, 20 - {{ permissions|length }}],
+                backgroundColor: ['#00c6ff','#333']
+            }]
+        },
+        options: { cutout: '70%', animation: { duration: 1500 } }
+    });
+}
+
+</script>
+
+{% endblock %}

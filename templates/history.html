@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block body_class %}bg-analysis{% endblock %}
+{% block content %}
+
+<style>
+.history-card {
+    background: rgba(0,0,0,0.7);
+    padding: 30px;
+    border-radius: 15px;
+    animation: fadeIn 0.8s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity:0; transform:translateY(10px);}
+    to { opacity:1; transform:translateY(0);}
+}
+
+.risk-high { color:#ff4d4d; font-weight:600; }
+.risk-medium { color:#ffc107; font-weight:600; }
+.risk-low { color:#28a745; font-weight:600; }
+
+.table th {
+    font-weight: 600;
+}
+</style>
+
+<h3 class="mb-4">📜 Scan History</h3>
+
+<div class="history-card">
+
+    {% if scans and scans|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle text-center">
+            <thead>
+                <tr>
+                    <th>Application</th>
+                    <th>Risk %</th>
+                    <th>Threat Level</th>
+                    <th>IP Address</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for scan in scans %}
+                <tr>
+                    <td>{{ scan["filename"] }}</td>
+
+                    <td>{{ scan["risk_score"] }}%</td>
+
+                    <td>
+                        {% if scan["threat_level"] == "HIGH" %}
+                            <span class="risk-high">HIGH</span>
+                        {% elif scan["threat_level"] == "MEDIUM" %}
+                            <span class="risk-medium">MEDIUM</span>
+                        {% else %}
+                            <span class="risk-low">LOW</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ scan["ip_address"] }}</td>
+
+                    <td>{{ scan["timestamp"] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <p class="text-muted text-center">No scans performed yet.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

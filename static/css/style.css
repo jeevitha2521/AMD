@@ -1,0 +1,102 @@
+body {
+    background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.9));
+    color: white;
+    min-height: 100vh;
+}
+
+.card-dark{
+    background: rgba(0,0,0,0.75);
+    padding:35px 30px;
+    border-radius:18px;
+    text-align:center;
+    box-shadow:0 8px 20px rgba(0,0,0,0.5);
+}
+
+.card-dark h4{
+    white-space: nowrap;
+}
+
+.btn {
+    transition: 0.3s;
+}
+
+.btn:hover {
+    transform: scale(1.03);
+}
+
+/* Login, Signup, Dashboard background */
+.bg-auth {
+    background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+    url("../images/bg-auth.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* History + Result background */
+.bg-analysis{
+    background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)),
+    url("../images/bg-analysis.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Dashboard page background */
+.bg-dashboard{
+    background:linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)),
+    url("../images/bg-dashboard.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Dashboard alignment */
+
+.dashboard-container{
+    min-height:80vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    align-items:center;
+    padding-top:80px;
+}
+
+.dashboard-title{
+    color:white;
+    margin-bottom:10px;
+    text-align:center;
+}
+
+.row{
+    justify-content:center;
+}
+
+/* Dashboard cards layout */
+
+.dashboard-cards{
+    display:flex;
+    justify-content:center;
+    gap:35px;        /* SPACE BETWEEN CARDS */
+    margin-top:30px;
+    flex-wrap:wrap;
+}
+
+.dashboard-cards .card-dark{
+    width:260px;
+}
+
+.login-container{
+    min-height:80vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding-top:90px;
+}
+
+.login-container .card-dark{
+    width:400px;
+}
+
+.scan-container{
+    min-height:75vh;     /* slightly smaller so it moves up */
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    margin-top:-60px;    /* moves everything a little upward */
+}

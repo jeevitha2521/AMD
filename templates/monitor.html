@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.card-box {
+    background: rgba(0,0,0,0.7);
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+    transition: 0.3s ease;
+}
+
+.card-box:hover {
+    transform: translateY(-3px);
+}
+
+.stat-number {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.risk-high { color:#ff4d4d; font-weight:600; }
+.risk-medium { color:#ffc107; font-weight:600; }
+.risk-low { color:#28a745; font-weight:600; }
+
+.alert-box {
+    background: rgba(255,0,0,0.08);
+    border-left: 4px solid #ff4d4d;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.safe-box {
+    background: rgba(40,167,69,0.08);
+    border-left: 4px solid #28a745;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+</style>
+
+<h3 class="mb-4">🛡 Security Monitoring Dashboard</h3>
+
+<!-- ================= STATS ================= -->
+<div class="row">
+    <div class="col-md-4">
+        <div class="card-box">
+            <div>Total Users</div>
+            <div class="stat-number">{{ total_users }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-box">
+            <div>Total Scans</div>
+            <div class="stat-number">{{ total_scans }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-box">
+            <div>Today's Scans</div>
+            <div class="stat-number">{{ today_scans }}</div>
+        </div>
+    </div>
+</div>
+
+<hr>
+
+<!-- ================= THREAT DISTRIBUTION ================= -->
+<h5>📊 Threat Distribution</h5>
+
+<div style="max-width:400px;">
+    <canvas id="threatChart"></canvas>
+</div>
+
+<hr>
+
+<!-- ================= 7-DAY TREND ================= -->
+<h5>📈 7-Day Threat Activity Trend</h5>
+
+<div style="max-width:600px;">
+    <canvas id="trendChart"></canvas>
+</div>
+
+<hr>
+
+<!-- ================= SECURITY ALERTS ================= -->
+<h5 class="mt-4 text-danger">🚨 Security Alerts</h5>
+
+<div class="row">
+
+    <div class="col-md-6">
+        {% if suspicious_users %}
+        <div class="alert-box">
+            <h6>⚠ Suspicious Login Attempts</h6>
+            <ul>
+                {% for user in suspicious_users %}
+                    <li>
+                        <strong>{{ user["username"] }}</strong>
+                        ({{ user["failed_attempts"] }} failed attempts)
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <div class="safe-box">
+            <h6>⚠ Suspicious Login Attempts</h6>
+            <p>No suspicious activity detected.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-6">
+        {% if locked_accounts %}
+        <div class="alert-box">
+            <h6>🔒 Locked Accounts</h6>
+            <ul>
+                {% for user in locked_accounts %}
+                    <li><strong>{{ user["username"] }}</strong></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <div class="safe-box">
+            <h6>🔒 Locked Accounts</h6>
+            <p>No accounts currently locked.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<hr>
+
+<!-- ================= RECENT ACTIVITY ================= -->
+<h5 class="mt-4">🕒 Recent Activity</h5>
+
+<table class="table table-dark table-hover text-center">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Application</th>
+            <th>Threat</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if recent_logs %}
+            {% for log in recent_logs %}
+            <tr>
+                <td>{{ log["username"] }}</td>
+                <td>{{ log["filename"] }}</td>
+                <td>
+                    {% if log["threat_level"] == "HIGH" %}
+                        <span class="risk-high">HIGH</span>
+                    {% elif log["threat_level"] == "MEDIUM" %}
+                        <span class="risk-medium">MEDIUM</span>
+                    {% else %}
+                        <span class="risk-low">LOW</span>
+                    {% endif %}
+                </td>
+                <td>{{ log["timestamp"] }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="4">No activity yet.</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<!-- ================= CHART SCRIPTS ================= -->
+<script>
+// Threat Distribution
+new Chart(document.getElementById("threatChart"), {
+    type: 'doughnut',
+    data: {
+        labels: ["High", "Medium", "Low"],
+        datasets: [{
+            data: [{{ high_count }}, {{ medium_count }}, {{ low_count }}],
+            backgroundColor: ['#ff4d4d','#ffc107','#28a745']
+        }]
+    },
+    options: {
+        cutout: '70%',
+        animation: { duration: 1500 }
+    }
+});
+
+// 7-Day Trend Line
+new Chart(document.getElementById("trendChart"), {
+    type: 'line',
+    data: {
+        labels: {{ trend_labels | tojson }},
+        datasets: [{
+            label: "Scans Per Day",
+            data: {{ trend_values | tojson }},
+            borderColor: '#00c6ff',
+            backgroundColor: 'rgba(0,198,255,0.2)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        animation: { duration: 1500 },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+
+{% endblock %}

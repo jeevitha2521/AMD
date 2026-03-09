@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block body_class %}bg-dashboard{% endblock %}
+{% block content %}
+
+<style>
+    .scan-card {
+        background: rgba(0,0,0,0.75);
+        padding: 25px;   /* reduced */
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(0,255,255,0.15);
+        animation: fadeIn 0.8s ease-in;
+        max-width: 800px;
+        margin: auto;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .upload-box {
+        border: 2px dashed #17a2b8;
+        padding: 45px;   /* reduced */
+        text-align: center;
+        border-radius: 15px;
+        background-color: rgba(255,255,255,0.05);
+    }
+
+    .btn-analyze {
+        background-color: #17a2b8;
+        border: none;
+        font-size: 16px;
+        transition: 0.3s;
+    }
+
+    .btn-analyze:hover {
+        background-color: #138496;
+        transform: scale(1.03);
+    }
+</style>
+
+<div class="scan-container">
+
+    <h2 class="text-center mb-3">🔍 Scan Android Application</h2>
+
+    <div class="card-dark mx-auto p-4" style="max-width:600px; border-radius:20px;">
+
+        {% if error %}
+        <div class="alert alert-danger text-center">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" id="scanForm">
+
+            <div class="upload-box">
+                <label><strong>Select APK File</strong></label>
+                <input type="file" class="form-control mt-3" name="apkfile" accept=".apk" required>
+                <small class="text-muted">Only .apk files are supported (Max 20MB)</small>
+            </div>
+
+            <button type="submit" class="btn btn-analyze w-100 mt-3">
+                Analyze Application
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" style="
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.9);
+    color:white;
+    z-index:9999;
+    text-align:center;
+    padding-top:250px;
+    font-size:18px;
+">
+
+    <div class="spinner-border text-info" role="status"></div>
+    <h4 class="mt-4">Analyzing APK...</h4>
+    <p>Extracting Permissions...</p>
+    <p>Running Machine Learning Model...</p>
+
+</div>
+
+<script>
+document.getElementById("scanForm").addEventListener("submit", function() {
+    document.getElementById("loadingOverlay").style.display = "block";
+});
+</script>
+
+{% endblock %}

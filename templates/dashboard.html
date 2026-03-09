@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body_class %}bg-dashboard{% endblock %}
+{% block content %}
+
+<div class="dashboard-container">
+
+    <h2 class="dashboard-title">
+        Welcome, {{ session['user'] }}
+    </h2>
+
+    <div class="dashboard-cards">
+
+    <!-- Total Scans -->
+    <div class="card-dark text-center">
+        <h4>Total Scans</h4>
+        <h2 class="mt-3 text-info">{{ total_scans }}</h2>
+    </div>
+
+    <!-- Malware -->
+    <div class="card-dark text-center">
+        <h4>Malware Detected</h4>
+        <h2 class="mt-3 text-danger">{{ malware_count }}</h2>
+    </div>
+
+    <!-- Benign -->
+    <div class="card-dark text-center">
+        <h4>Benign Apps</h4>
+        <h2 class="mt-3 text-success">{{ benign_count }}</h2>
+    </div>
+
+</div>
+
+    <div class="text-center mt-5">
+        <a href="/scan" class="btn btn-primary btn-lg">
+            🔍 Scan New Application
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
