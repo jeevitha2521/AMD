@@ -1,6 +1,10 @@
 {% extends "base.html" %}
-{% block body_class %}bg-dashboard{% endblock %}
 {% block content %}
+
+<!-- Dashboard Background Video -->
+<video autoplay muted loop playsinline id="dashboardVideo">
+    <source src="{{ url_for('static', filename='videos/dashboard-bg.mp4') }}" type="video/mp4">
+</video>
 
 <style>
     .scan-card {

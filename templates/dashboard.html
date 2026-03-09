@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% block body_class %}bg-dashboard{% endblock %}
 {% block content %}
+
+<!-- Dashboard Background Video -->
+<video autoplay muted loop playsinline id="dashboardVideo">
+    <source src="{{ url_for('static', filename='videos/dashboard-bg.mp4') }}" type="video/mp4">
+</video>
 
 <div class="dashboard-container">
 
-    <h2 class="dashboard-title">
-        Welcome, {{ session['user'] }}
-    </h2>
+<h2 class="mb-4">Welcome, {{ session['user'] }}</h2>
 
     <div class="dashboard-cards">
 

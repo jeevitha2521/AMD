@@ -38,13 +38,16 @@ body {
     background-size: cover;
 }
 
-/* Dashboard page background */
-.bg-dashboard{
-    background:linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)),
-    url("../images/bg-dashboard.jpg") no-repeat center center fixed;
-    background-size: cover;
+#dashboardVideo{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    opacity: 0.35;
 }
-
 /* Dashboard alignment */
 
 .dashboard-container{
